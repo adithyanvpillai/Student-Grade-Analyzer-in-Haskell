@@ -1,0 +1,59 @@
+import System.IO
+
+-- Function to calculate grade
+calculateGrade :: Int -> String
+calculateGrade marks
+    | marks >= 90 = "A+"
+    | marks >= 80 = "A"
+    | marks >= 70 = "B"
+    | marks >= 60 = "C"
+    | marks >= 50 = "D"
+    | otherwise   = "F"
+
+-- Function to add student
+addStudent :: IO ()
+addStudent = do
+    putStrLn "Enter Student Name:"
+    name <- getLine
+
+    putStrLn "Enter Marks:"
+    marksInput <- getLine
+    let marks = read marksInput :: Int
+
+    let grade = calculateGrade marks
+
+    let record = name ++ " | Marks: " ++ show marks ++ " | Grade: " ++ grade
+
+    appendFile "students.txt" (record ++ "\n")
+
+    putStrLn "Student record saved successfully!"
+
+-- Function to view records
+viewStudents :: IO ()
+viewStudents = do
+    contents <- readFile "students.txt"
+    putStrLn "\n--- Student Records ---"
+    putStrLn contents
+
+-- Menu
+menu :: IO ()
+menu = do
+    putStrLn "\nStudent Grade Analyzer"
+    putStrLn "1. Add Student"
+    putStrLn "2. View Students"
+    putStrLn "3. Exit"
+    putStrLn "Enter your choice:"
+
+    choice <- getLine
+
+    case choice of
+        "1" -> addStudent >> menu
+        "2" -> viewStudents >> menu
+        "3" -> putStrLn "Exiting..."
+        _   -> putStrLn "Invalid choice!" >> menu
+
+-- Main function
+main :: IO ()
+main = do
+    putStrLn "Welcome to Student Grade Analyzer"
+    menu
